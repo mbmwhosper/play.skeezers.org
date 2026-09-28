@@ -6,6 +6,11 @@ const root = path.resolve(__dirname, '..');
 const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const css = fs.readFileSync(path.join(root, 'css/style.css'), 'utf8');
 const js = fs.readFileSync(path.join(root, 'js/index.js'), 'utf8');
+const catalogSource = fs.readFileSync(path.join(root, 'js/catalog-v2.js'), 'utf8');
+const catalog = JSON.parse(catalogSource.replace(/^window\.catalogV2\s*=\s*/, '').replace(/;\s*$/, ''));
+const hostingPlan = JSON.parse(fs.readFileSync(path.join(root, 'data/external-hosting-plan.json'), 'utf8'));
+const adventureRoot = path.join(root, 'games/adventure-capitalist');
+const adventureHtml = fs.readFileSync(path.join(adventureRoot, 'index.html'), 'utf8');
 
 // Match the already-built minimal Skeezers shell.
 assert.match(html, /class="site-header"/);
@@ -44,5 +49,31 @@ assert.equal(js.includes('function renderGrid'), false);
 assert.equal(js.includes('function renderFilterSummary'), false);
 assert.equal(js.includes('function renderShelves'), false);
 assert.equal(js.includes('function renderSpotlights'), false);
+
+// Adventure Capitalist is a complete local GitHub Pages build and must launch.
+assert.equal(
+  hostingPlan.oversizedGames.some((game) => game.slug === 'adventure-capitalist'),
+  false,
+  'Adventure Capitalist must not be downgraded to Details',
+);
+const adventureCapitalist = catalog.games.find((game) => game.slug === 'adventure-capitalist');
+assert.ok(adventureCapitalist, 'Adventure Capitalist must remain in the catalog');
+assert.equal(adventureCapitalist.url, 'games/adventure-capitalist');
+assert.equal(adventureCapitalist.externalHostingStatus, '');
+assert.match(adventureHtml, /Release\/webgl\.js/);
+assert.doesNotMatch(adventureHtml, /Redirecting to Skeezers Arcade/);
+const adventureAssets = {
+  'Release/webgl.data': 94_384_055,
+  'Release/webgl.js': 32_338_867,
+  'Release/webgl.html.mem': 2_801_656,
+  'Release/UnityConfig.js': 5_285,
+  'Release/fileloader.js': 6_086,
+  'TemplateData/UnityProgress.js': 736,
+  'TemplateData/style.css': 2_406,
+  '97c35fd0-ea33-4844-a283-b7a4c6942643': 491_715,
+};
+for (const [asset, expectedBytes] of Object.entries(adventureAssets)) {
+  assert.equal(fs.statSync(path.join(adventureRoot, asset)).size, expectedBytes, `${asset} must be complete`);
+}
 
 console.log('minimal-ui contract: PASS');
