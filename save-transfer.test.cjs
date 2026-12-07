@@ -74,6 +74,26 @@ const { spawn } = require('node:child_process');
       return { isolated, imported, repeated, unity, score: localStorage.getItem('highscore'), favorites: localStorage.getItem('skeezersArcade.favorites') };
     })()`);
     assert.deepEqual(result, { isolated: true, imported: 'Imported 1 browser entries and 1 Unity entries. Skipped 1 existing entries.', repeated: 'Imported 0 browser entries and 0 Unity entries. Skipped 3 existing entries.', unity: [4, 7, 255], score: '900', favorites: '["2048"]' });
+    const restored = await evaluate(`(async () => {
+      const old = { timestamp: new Date(), mode: 33279, contents: Uint8Array.of(7) };
+      await unityTransaction('readwrite', store => store.put(old, '/idbfs/PlayerPrefs'));
+      const backup = { format: 'skeezers-save-transfer-1', local: [['highscore', '0']], unity: [['/idbfs/PlayerPrefs', '2026-01-02T00:00:00Z', 33279, [42]]] };
+      const files = new DataTransfer();
+      files.items.add(new File([JSON.stringify(backup)], 'restore.json'));
+      document.querySelector('#file').files = files.files;
+      const read = key => unityTransaction('readonly', (store, done) => {
+        const request = store.get(key);
+        request.onsuccess = () => done(Array.from(request.result.contents));
+      });
+      window.confirm = () => false;
+      const cancelled = await replacePlayerPrefs();
+      const before = await read('/idbfs/PlayerPrefs');
+      window.confirm = () => true;
+      const message = await replacePlayerPrefs();
+      const after = await read('/idbfs/PlayerPrefs');
+      return { cancelled, before, message, after, other: await read('/idbfs/player-save'), score: localStorage.getItem('highscore') };
+    })()`);
+    assert.deepEqual(restored, { cancelled: 'Restore cancelled.', before: [7], message: 'Unity PlayerPrefs restored. Reopen the game to check your progress.', after: [42], other: [4, 7, 255], score: '900' });
     socket.close();
     console.log('Chromium cross-origin save transfer and no-overwrite: PASS');
   } finally {

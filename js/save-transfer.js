@@ -3,6 +3,7 @@
 const status = document.querySelector('#status');
 const exportButton = document.querySelector('#export');
 const importButton = document.querySelector('#import');
+const replaceButton = document.querySelector('#replace');
 const STORE = 'FILE_DATA';
 const DB = '/idbfs';
 
@@ -109,13 +110,27 @@ async function importSaves() {
   return `Imported ${local} browser entries and ${unity} Unity entries. Skipped ${backup.local.length + backup.unity.length - local - unity} existing entries.`;
 }
 
+async function replacePlayerPrefs() {
+  const file = document.querySelector('#file').files[0];
+  if (!file) throw new Error('Choose your Skeezers backup first.');
+  const backup = JSON.parse(await file.text());
+  validate(backup);
+  const entries = backup.unity.filter(row => row[0] === '/idbfs/PlayerPrefs');
+  if (entries.length !== 1 || !entries[0][3]?.length) throw new Error('The backup needs exactly one Unity PlayerPrefs file.');
+  if (!window.confirm('Replace the current Unity PlayerPrefs file? Close any open games and keep a recent backup before continuing.')) return 'Restore cancelled.';
+  const [key, date, mode, bytes] = entries[0];
+  await unityTransaction('readwrite', store => store.put({ timestamp: new Date(date), mode, contents: Uint8Array.from(bytes) }, key));
+  return 'Unity PlayerPrefs restored. Reopen the game to check your progress.';
+}
+
 async function run(operation) {
-  exportButton.disabled = importButton.disabled = true;
+  exportButton.disabled = importButton.disabled = replaceButton.disabled = true;
   status.textContent = 'Working…';
   try { status.textContent = await operation(); }
   catch (error) { status.textContent = error.message || 'Save transfer failed.'; }
-  finally { exportButton.disabled = importButton.disabled = false; }
+  finally { exportButton.disabled = importButton.disabled = replaceButton.disabled = false; }
 }
 
 exportButton.addEventListener('click', () => run(exportSaves));
 importButton.addEventListener('click', () => run(importSaves));
+replaceButton.addEventListener('click', () => run(replacePlayerPrefs));
