@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Skeezers save transfer</title>
+<h1>Transfer Skeezers saves</h1>
+<p>Close any open games before using this page. Export on the old address and import on the new one, using the same browser profile where you played. Keep the backup private. This file is not uploaded anywhere.</p>
+<p>This copies browser local storage (including launcher data) and Unity game saves. It does not copy cookies, unsupported game storage, or saves managed by another website. Use any in-game export as well.</p>
+<button id="export">Download backup</button>
+<p><label>Backup to import: <input type="file" id="file" accept=".json,application/json"></label></p>
+<button id="import">Import without overwriting existing saves</button>
+<p id="status" role="status" aria-live="polite"></p>
+<script src="js/save-transfer.js" defer></script>
+</html>
