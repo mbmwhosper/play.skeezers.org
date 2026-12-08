@@ -69,11 +69,11 @@
     <script>
         if (!(!Math.fround)) {
             var script = document.createElement('script');
-            script.src = "Release/webgl.js";
+            script.src = "Release/webgl.js?v=moon-funding-fix-1";
             document.body.appendChild(script);
         } else {
             var codeXHR = new XMLHttpRequest();
-            codeXHR.open('GET', 'Release/webgl.js', true);
+            codeXHR.open('GET', 'Release/webgl.js?v=moon-funding-fix-1', true);
             codeXHR.onload = function() {
                 var code = codeXHR.responseText;
                 if (!Math.fround) {
