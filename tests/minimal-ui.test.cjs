@@ -62,9 +62,16 @@ assert.equal(adventureCapitalist.url, 'games/adventure-capitalist');
 assert.equal(adventureCapitalist.externalHostingStatus, '');
 assert.match(adventureHtml, /Release\/webgl\.js/);
 assert.doesNotMatch(adventureHtml, /Redirecting to Skeezers Arcade/);
+const bison = catalog.games.find((game) => game.slug === 'burrito-bison-launcha-libre');
+assert.ok(bison, 'Burrito Bison must be in the catalog');
+assert.equal(bison.url, 'https://www.kongregate.com/games/juicybeast/burrito-bison-launcha-libre');
+assert.equal(bison.sourceType, 'external');
+assert.equal(bison.iframeSafe, false);
+assert.ok(bison.aliases.includes('Burito Bison'));
+
 const adventureAssets = {
   'Release/webgl.data': 94_384_055,
-  'Release/webgl.js': 32_338_867,
+  'Release/webgl.js': 32_338_106, // Includes the Moon funding compatibility patch.
   'Release/webgl.html.mem': 2_801_656,
   'Release/UnityConfig.js': 5_285,
   'Release/fileloader.js': 6_086,
