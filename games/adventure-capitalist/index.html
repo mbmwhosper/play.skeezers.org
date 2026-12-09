@@ -26,6 +26,10 @@
             TOTAL_MEMORY: 201326592,
             filePackagePrefixURL: "Release/",
             memoryInitializerPrefixURL: "Release/",
+            // Bypass cached copies of the asset bundle after changing the Moon timer.
+            locateFilePackage: function(name) {
+                return "Release/" + name + (name === "webgl.data" ? "?v=moon-one-hour-1" : "");
+            },
             preRun: [],
             postRun: [],
             print: (function() {
