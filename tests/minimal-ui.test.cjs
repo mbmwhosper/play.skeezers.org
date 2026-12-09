@@ -64,10 +64,17 @@ assert.match(adventureHtml, /Release\/webgl\.js/);
 assert.doesNotMatch(adventureHtml, /Redirecting to Skeezers Arcade/);
 const bison = catalog.games.find((game) => game.slug === 'burrito-bison-launcha-libre');
 assert.ok(bison, 'Burrito Bison must be in the catalog');
-assert.equal(bison.url, 'https://www.kongregate.com/games/juicybeast/burrito-bison-launcha-libre');
-assert.equal(bison.sourceType, 'external');
-assert.equal(bison.iframeSafe, false);
+assert.equal(bison.url, 'games/burrito-bison-launcha-libre/');
+assert.equal(bison.sourceType, 'local');
+assert.equal(bison.iframeSafe, true);
 assert.ok(bison.aliases.includes('Burito Bison'));
+const bisonRoot = path.join(root, bison.url);
+const bisonHtml = fs.readFileSync(path.join(bisonRoot, 'index.html'), 'utf8');
+assert.match(bisonHtml, /burrito-bison-ll\.json/);
+const bisonManifest = JSON.parse(fs.readFileSync(path.join(bisonRoot, 'burrito-bison-ll.json'), 'utf8'));
+for (const key of ['dataUrl', 'asmCodeUrl', 'asmMemoryUrl', 'asmFrameworkUrl']) {
+  assert.ok(fs.statSync(path.join(bisonRoot, bisonManifest[key])).size > 0, `${key} must be served locally`);
+}
 
 const adventureAssets = {
   'Release/webgl.data': 94_384_055,
